@@ -23,6 +23,8 @@ import time
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 
+from scrape import KNOWN_MISSING
+
 JST = timezone(timedelta(hours=9))
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
@@ -58,8 +60,8 @@ def main():
     ap.add_argument("--data-url", help="公開中の data.json を検査する（指定時は CSV・購読者は見ない）")
     ap.add_argument("--retries", type=int, default=1)
     ap.add_argument("--retry-wait", type=int, default=60)
-    ap.add_argument("--known-missing", default=os.getenv("BANZUKE_KNOWN_MISSING", ""),
-                    help="元サイトに本当にページが無い日（カンマ区切り）")
+    ap.add_argument("--known-missing", default="",
+                    help="元サイトに本当にページが無い日を追加指定（カンマ区切り・既定は scrape.KNOWN_MISSING）")
     args = ap.parse_args()
 
     today = today_jst()
@@ -77,7 +79,7 @@ def main():
         with open(args.csv, newline="", encoding="utf-8") as f:
             dates = {r["date"] for r in csv.DictReader(f) if r.get("date")}
         newest = max(dates) if dates else ""
-        known = {d.strip() for d in args.known_missing.split(",") if d.strip()}
+        known = KNOWN_MISSING | {d.strip() for d in args.known_missing.split(",") if d.strip()}
         holes = []
         d = BACKFILL_START
         last = min(newest, expected)

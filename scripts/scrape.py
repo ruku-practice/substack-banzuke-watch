@@ -48,8 +48,9 @@ RETRY_ATTEMPTS = int(os.getenv("BANZUKE_RETRY_ATTEMPTS", "3"))
 RETRY_INTERVAL = int(os.getenv("BANZUKE_RETRY_INTERVAL", "120"))
 REQUEST_GAP = float(os.getenv("BANZUKE_REQUEST_GAP", "2.0"))  # 元サイトへの負荷を抑える間隔(秒)
 FETCH_ERROR_WAIT = int(os.getenv("BANZUKE_FETCH_ERROR_WAIT", "10"))  # 通信エラー（途中切断など）の取り直し間隔(秒)
-# 元サイトに本当にページが無い日を恒久的に許容する場合のみ指定（カンマ区切り YYYY-MM-DD）
-KNOWN_MISSING = {d.strip() for d in os.getenv("BANZUKE_KNOWN_MISSING", "").split(",") if d.strip()}
+# 元サイトに本当にページが無い日（恒久的に許容）。追加分は環境変数でも指定できる（カンマ区切り YYYY-MM-DD）
+# 2026-10-31: 元サイトの休止初日。復活後も この日だけ番付が出ていない（2026-12-27 実測）
+KNOWN_MISSING = {"2026-10-31"} | {d.strip() for d in os.getenv("BANZUKE_KNOWN_MISSING", "").split(",") if d.strip()}
 
 EXIT_OK, EXIT_MISSING, EXIT_STRUCTURE = 0, 2, 3
 
